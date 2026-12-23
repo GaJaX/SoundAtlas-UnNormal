@@ -21,6 +21,8 @@ public final class Line extends View {
   public final Spring k;
   public double[] snaps = {};
   public Set on;
+  /** 手松开了 */
+  public Runnable end;
   private final Pen pen = new Pen();
   private double downX, base;
   private boolean moved;
@@ -91,6 +93,7 @@ public final class Line extends View {
         return true;
       default:
         press = 0;
+        if (end != null) end.run();
         return true;
     }
   }
@@ -106,6 +109,7 @@ public final class Line extends View {
     Double to = Ui.ranged(act, b, v * 100, 0, 100, 5);
     if (to == null) return super.performAccessibilityAction(act, b);
     set(to / 100, true);
+    if (end != null) end.run();
     return true;
   }
 

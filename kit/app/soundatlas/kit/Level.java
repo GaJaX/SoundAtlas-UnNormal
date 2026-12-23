@@ -46,6 +46,17 @@ public final class Level extends View {
 
   public Level end(Line.Set s) { end = s; return this; }
 
+  /** 混音里的一行：左边让出图标，底色由外面那一行画 */
+  public Level row(boolean off) {
+    lead = 48;
+    tail = 56;
+    pad = 4;
+    bare = true;
+    dim = off;
+    invalidate();
+    return this;
+  }
+
   public void put(double x, boolean tell) {
     v = clamp(Math.round(x / step) * step, min, max);
     setContentDescription(name + " " + show.show(v));

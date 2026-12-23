@@ -44,6 +44,12 @@ public final class Msg extends LinearLayout {
     postDelayed(off, a ? 5000 : 2600);
   }
 
+  /** 一直留着，等人选 */
+  public void hold(String s, String action, Runnable fn) {
+    say(s, action, fn);
+    removeCallbacks(off);
+  }
+
   public void hush() {
     if (!on) return;
     on = false;

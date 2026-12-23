@@ -74,7 +74,10 @@ public abstract class Shell extends FrameLayout {
   /** 盖在最上面的一层 */
   protected abstract void cover(Pen c, double dt);
 
-  protected abstract boolean touch(int action, double x, double y, long time);
+  protected boolean touch(int action, double x, double y, long time) { return false; }
+
+  /** 要两根手指的自己接这个 */
+  protected boolean touches(MotionEvent e) { return touch(e.getActionMasked(), e.getX() / dp, e.getY() / dp - top, e.getEventTime()); }
 
   protected void sized() {}
 
@@ -134,12 +137,16 @@ public abstract class Shell extends FrameLayout {
   // ---------- 每一帧 ----------
   private final Choreographer.FrameCallback beat = this::beat;
 
+  /** 画面几乎不动的时候歇着点，隔这么多毫秒才画一次 */
+  public long nap;
+
   private void beat(long now) {
     if (!awake) return;
+    if (now - last < 8_900_000L) { Choreographer.getInstance().postFrameCallback(beat); return; } // 高刷屏上一秒六十来次就够，省电
     double dt = last == 0 ? .016 : Math.min(.05, (now - last) / 1e9);
     last = now;
     frame(dt);
-    Choreographer.getInstance().postFrameCallback(beat);
+    Choreographer.getInstance().postFrameCallbackDelayed(beat, nap);
   }
 
   public void frame(double dt) {
@@ -194,7 +201,7 @@ public abstract class Shell extends FrameLayout {
     }
 
     @Override
-    public boolean onTouchEvent(MotionEvent e) { return base && touch(e.getActionMasked(), e.getX() / dp, e.getY() / dp - top, e.getEventTime()); }
+    public boolean onTouchEvent(MotionEvent e) { return base && touches(e); }
   }
 
   private double last2;

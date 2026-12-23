@@ -342,7 +342,7 @@ public final class Ui {
   public static final class Card extends View {
     final Shell sh;
     final String name;
-    final boolean on;
+    boolean on;
     final double tall;
     final Pen.Draw art;
     private Bitmap pic;
@@ -365,6 +365,12 @@ public final class Ui {
     }
 
     public double wide() { return getWidth() / sh.dp; }
+
+    public void on(boolean b) {
+      on = b;
+      setSelected(b);
+      invalidate();
+    }
 
     @Override
     protected void onDraw(Canvas q) {

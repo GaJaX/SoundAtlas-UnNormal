@@ -125,6 +125,8 @@ public final class Pen {
 
   public void clip() { c.clipPath(path); }
 
+  public void clip(Path p) { c.clipPath(p); }
+
   // ---------- 颜色和下笔 ----------
   public void ink(double col) { ink = (int) col; }
 
@@ -151,6 +153,29 @@ public final class Pen {
   public void fill(double col) {
     ink = (int) col;
     fill();
+  }
+
+  /** 现成的一整条路径 */
+  public void fill(Path p, double col) {
+    ink = (int) col;
+    fill.setColor(fade(ink));
+    c.drawPath(p, fill);
+  }
+
+  public void stroke(Path p, double col, double w) {
+    edge = (int) col;
+    stroke.setStrokeWidth((float) w);
+    stroke.setColor(fade(edge));
+    c.drawPath(p, stroke);
+  }
+
+  /** 一批边长 w 的小方点，xy 里放了 n 个数 */
+  public void dots(float[] xy, int n, double w, double col) {
+    stroke.setStrokeWidth((float) w);
+    stroke.setColor(fade((int) col));
+    stroke.setStrokeCap(Paint.Cap.SQUARE);
+    c.drawPoints(xy, 0, n, stroke);
+    stroke.setStrokeCap(Paint.Cap.ROUND);
   }
 
   public void stroke() {
@@ -210,6 +235,17 @@ public final class Pen {
   // ---------- 带影子的纸片 ----------
   private void shade(double blur, double dy, double a) { fill.setShadowLayer((float) Math.max(.1, (blur / 2 - .5) / .57735), 0, (float) dy, (int) Math.round(255 * a) << 24); }
 
+  /** 往后下笔都带影子，直到 noShadow */
+  public void shadow(double blur, double dy, double a) {
+    shade(blur, dy, a);
+    stroke.setShadowLayer((float) Math.max(.1, (blur / 2 - .5) / .57735), 0, (float) dy, (int) Math.round(255 * a) << 24);
+  }
+
+  public void noShadow() {
+    fill.clearShadowLayer();
+    stroke.clearShadowLayer();
+  }
+
   public void slab(double[] p, double col, double blur, double dy) { slab(p, col, blur, dy, .6); }
 
   public void slab(double[] p, double col, double blur, double dy, double a) {
@@ -239,6 +275,11 @@ public final class Pen {
   // ---------- 光 ----------
   public void glow(double x, double y, double r, double col, double a) {
     if (a <= .004 || r <= 0) return;
+    light(x, y, r, col, a);
+    c.drawCircle((float) x, (float) y, (float) r, tint);
+  }
+
+  private void light(double x, double y, double r, double col, double a) {
     int k = (int) col | 0xff000000;
     Shader s = glows.get(k);
     if (s == null) glows.put(k, s = new RadialGradient(0, 0, 100, k, k & 0xffffff, Shader.TileMode.CLAMP));
@@ -247,7 +288,29 @@ public final class Pen {
     s.setLocalMatrix(m);
     tint.setShader(s);
     tint.setAlpha((int) Math.round(U.clamp(a * alpha) * 255));
-    c.drawCircle((float) x, (float) y, (float) r, tint);
+  }
+
+  /** 从 (x, y) 射出去的一束光，r0 到 r1 是张开的角度 */
+  public void beam(double x, double y, double r, double r0, double r1, double col, double a) {
+    if (a <= .004) return;
+    light(x, y, r, col, a);
+    box.set((float) (x - r), (float) (y - r), (float) (x + r), (float) (y + r));
+    c.drawArc(box, (float) (r0 / U.RAD), (float) ((r1 - r0) / U.RAD), true, tint);
+  }
+
+  private final SparseArray<Shader> falls = new SparseArray<>();
+
+  /** 一条往下淡掉的光，比如灯在水里的倒影 */
+  public void fall(double x, double y, double w, double h, double col, double a) {
+    int k = (int) col | 0xff000000;
+    Shader s = falls.get(k);
+    if (s == null) falls.put(k, s = new LinearGradient(0, 0, 0, 100, k, k & 0xffffff, Shader.TileMode.CLAMP));
+    m.setScale(1, (float) (h / 100));
+    m.postTranslate(0, (float) y);
+    s.setLocalMatrix(m);
+    tint.setShader(s);
+    tint.setAlpha((int) Math.round(U.clamp(a * alpha) * 255));
+    c.drawRect((float) x, (float) y, (float) (x + w), (float) (y + h), tint);
   }
 
   /** 竖着的渐变，col 和 at 成对 */

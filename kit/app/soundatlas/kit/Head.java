@@ -23,6 +23,7 @@ public final class Head extends View {
   public Glyph[] g = {};
   public String text = "", sub = "";
   double w = 100, h = 100, t, subW;
+  private String cut = "";
   private final Pen pen = new Pen();
   private boolean moving = true;
 
@@ -83,7 +84,9 @@ public final class Head extends View {
     }
     pen.spacing(0);
     pen.font(400, 16);
-    subW = pen.measure(sub);
+    cut = sub;
+    while (cut.length() > 2 && pen.measure(cut) > sh.W - 96 - 30) cut = cut.substring(0, cut.length() - 2) + "…";
+    subW = pen.measure(cut);
     w = clamp(Math.max(wide, subW + 21) + 8, 48, Math.max(48, sh.W - 96));
     h = Math.max(48, row * sh.look.titleLine + 4 + 24 + 6);
   }
@@ -130,7 +133,7 @@ public final class Head extends View {
     c.font(400, 16);
     c.align(-1);
     c.ink(isPressed() ? Look.INK : Look.INK2);
-    c.fillText(sub, 0, y);
+    c.fillText(cut, 0, y);
     c.align(0);
     c.alpha = .75;
     Ico.draw(c, "down", subW + 5, y - 8, 16, Look.INK2);
