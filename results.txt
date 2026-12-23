@@ -1,0 +1,10 @@
+0 peak -16.8 RMS -37.5 quiet 0.93% >=3 voices 67.6% max 8 events 89 repeats 0
+1 peak -18.8 RMS -36.0 quiet 0.30% >=3 voices 69.3% max 5 events 25 repeats 0
+2 peak -18.7 RMS -35.6 quiet 0.23% >=3 voices 75.6% max 5 events 30 repeats 1
+3 peak -20.5 RMS -35.5 quiet 0.28% >=3 voices 75.5% max 5 events 26 repeats 0
+4 peak -18.8 RMS -35.7 quiet 0.22% >=3 voices 73.0% max 5 events 20 repeats 1
+0 low/high events 40/125
+1 low/high events 15/32
+2 low/high events 21/43
+3 low/high events 16/34
+4 low/high events 13/28
