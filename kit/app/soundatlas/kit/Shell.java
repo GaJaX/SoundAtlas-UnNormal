@@ -118,10 +118,12 @@ public abstract class Shell extends FrameLayout {
     put(head, 20, 40, head.w, head.h);
     put(corner, W - 68, 36, 48, 48);
     put(line, 0, H - 148, W, 52);
+    double q = clamp((W - 203) / 2.5, 48, 60); // 屏幕窄就把三个键收一收，别压着停止键
+    play.limit = W - 34 - 2.5 * q - 24;
     put(play, 20, H - 90, play.wide(), 60);
-    put(q3, W - 64, H - 90, 60, 60);
-    put(q2, W - 124, H - 90, 60, 60);
-    put(q1, W - 184, H - 90, 60, 60);
+    put(q3, W - 34 - q / 2, H - 90, q, 60);
+    put(q2, W - 34 - q * 1.5, H - 90, q, 60);
+    put(q1, W - 34 - q * 2.5, H - 90, q, 60);
     msg.measure(MeasureSpec.makeMeasureSpec(px(W - 40), MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED);
     double mw = msg.getMeasuredWidth() / dp, mh = msg.getMeasuredHeight() / dp;
     put(msg, (W - mw) / 2, H - 148 - mh, mw, mh);

@@ -766,13 +766,16 @@ final class Show extends Shell {
 
   // ---------- 抽屉 ----------
   private void scenes() {
-    Ui.Grid g = new Ui.Grid(this, 128, 3, 2);
+    double tall = clamp(Math.floor((H - 418) / 2 - 36), 60, 92), z = tall / 92; // 屏幕矮就把卡片压矮，五张都露得出来
+    Ui.Grid g = new Ui.Grid(this, tall + 36, 3, 2);
     double[] from = {330, 372, 390, 380, 250}, size = {.92, .78, .92, .78, .72};
     for (int k = 0; k < 5; k++) {
       int i = k;
       Ui.Card[] self = new Ui.Card[1];
-      self[0] = new Ui.Card(this, NAMES[i], 92, i == scene, c -> {
-        double w = self[0].wide(), m = 390 / w * .8;
+      self[0] = new Ui.Card(this, NAMES[i], tall, i == scene, c -> {
+        double w = self[0].wide() / z, m = 390 / w * .8;
+        c.save();
+        c.scale(z, z);
         c.save();
         c.translate(w / 2, 0);
         c.scale(1 / m, 1 / m);
@@ -786,6 +789,7 @@ final class Show extends Shell {
         else if (i == 3) Props.bag(c, 16, 0);
         else Props.chair(c, 0, 0);
         c.pop();
+        c.restore();
       });
       self[0].setOnClickListener(v -> { if (i != scene) host.choose(i); sheet.close(); });
       g.addView(self[0]);
