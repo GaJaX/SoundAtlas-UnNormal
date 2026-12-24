@@ -37,7 +37,7 @@ An Android app that does the opposite of relaxing. Gulls after your fries, a jam
 
 Android 10 以上，arm64，能和声境同时装。安装包在 [Releases](https://github.com/GaJaX/SoundAtlas-UnNormal/releases)。
 
-目前放出来的是 2.0，还是旧界面。这里的源码是 3.1，正在真机上试，还没发布。
+最新是 3.1，比 2.0 响不少，第一次听先把手机音量调小。
 
 从 2.0 换过来要先卸载旧版：3.0 起换了新的签名，手机不让直接盖着装。
 
