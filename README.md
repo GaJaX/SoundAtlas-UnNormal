@@ -1,42 +1,48 @@
 <div align="center">
-<img src="docs/cover.svg" alt="SoundAtlas UnNormal" width="100%">
-<a href="https://github.com/GaJaX/SoundAtlas-UnNormal/releases/latest"><img alt="Download APK" src="https://img.shields.io/badge/Download-Android%20APK-ceff72?style=for-the-badge"></a>
-<img alt="Android 10+" src="https://img.shields.io/badge/Android-API%2029%2B-253130?style=for-the-badge">
-<img alt="Offline" src="https://img.shields.io/badge/Audio-Offline-253130?style=for-the-badge">
+  <img src="docs/cover.webp" alt="不正常声境：海港、森林、菜场" width="100%">
 </div>
 
-# SoundAtlas UnNormal · 不正常声境
+# 不正常声境 · SoundAtlas UnNormal
 
-**An offline anti-ASMR playground for Android.** Move the gulls, conduct a traffic jam, or try bargaining at a busy market.
+[声境](https://github.com/GaJaX/SoundAtlas-Normal)让你放松，这个不。海鸥来抢你的薯条，圣诞树等着被锯，路口绿灯了也没人走得动。
 
-[Normal](https://github.com/GaJaX/SoundAtlas-Normal) 让你放松。UnNormal 让你听听，刚买的薯条是怎么引来整个港口的海鸥的。
+An Android app that does the opposite of relaxing. Gulls after your fries, a jam that ignores the green light, a market haggling over spring onions. Offline.
 
-| 海港 · Harbor | 拖动定位 · Move | 纽约 · NYC | 混音 · Mix |
-|:--:|:--:|:--:|:--:|
-| <img src="docs/Harbor.png" width="205"> | <img src="docs/Drag.png" width="205"> | <img src="docs/TimesSquare.png" width="205"> | <img src="docs/Mix.png" width="205"> |
+| 海港 | 森林 | 纽约 | 菜场 | 片场 |
+| :--: | :--: | :--: | :--: | :--: |
+| <img src="docs/harbor.webp" width="160" alt="谁动了我的薯条"> | <img src="docs/forest.webp" width="160" alt="树的最后一个工作日"> | <img src="docs/newyork.webp" width="160" alt="绿灯也走不了"> | <img src="docs/market.webp" width="160" alt="老板，再送把葱"> | <img src="docs/set.webp" width="160" alt="导演说再来一条"> |
 
-Android 10 模拟器运行截图。地图仅表示声音的相对位置。
+界面图由应用自己的绘制代码在电脑上跑出来，不是真机截图。
 
-## Five scenes · 每段试听 60 秒
+## 先听一下
 
-请先调低设备音量。以下片段由应用的 Java 混音引擎离线渲染。
+先把音量调低。每段 60 秒，由应用里的混音代码直接渲染。
 
-| 场景 | 声音 | MP3 |
-|---|---|---|
-| 海港 | 一只领叫，几只接话，最后一起掠过窗边 | [Harbor](samples/0-Harbor.mp3) |
-| 森林 | 电锯加速、树木倒下，林叶声重新浮现 | [Forest](samples/1-Forest.mp3) |
-| 纽约 | 时代广场实录叠加车流与鸣笛。试听含演绎英语粗口，应用默认关闭 | [Times Square · Explicit](samples/2-TimesSquare-Explicit.mp3) |
-| 菜场 | 昆明普吉市场实录，摊位声分层重排 | [Kunming](samples/3-Kunming.mp3) |
-| 虚构前线 | 风、雨和降调远雷构成的电影声景，无战事录音 | [Fiction](samples/4-Fiction.mp3) |
+| 场景 | 声音 | 试听 |
+| --- | --- | --- |
+| 海港 | 一只领叫，几只接话，最后一起掠过窗边 | [MP3](samples/0-Harbor.mp3) |
+| 森林 | 电锯加速，树倒下，林叶声再慢慢回来 | [MP3](samples/1-Forest.mp3) |
+| 纽约 | 时代广场实录，叠上车流和喇叭。这段含英语粗口，是单独演的，应用里默认关着 | [MP3](samples/2-TimesSquare-Explicit.mp3) |
+| 菜场 | 昆明普吉市场实录，按摊位拆开重排 | [MP3](samples/3-Kunming.mp3) |
+| 片场 | 风、雨和放慢的远雷，搭出来的电影声景，没有战事录音 | [MP3](samples/4-Fiction.mp3) |
 
-## Listen · 使用
+## 怎么玩
 
-1. 安装 [Releases](https://github.com/GaJaX/SoundAtlas-UnNormal/releases) 中的通用 APK。Android 10 及以上，支持 arm64-v8a，可与 Normal 并存。
-2. 选场景，点「试听 15s」或「开播」。拖动声源固定位置，点选后可移除。调节闹度改变事件频率。
-3. 应用启动时静音。主音量默认 29%，单次开播上限 20 分钟。按「立即停止」随时退出播放。数字限幅不能保证实际耳机声压。
+1. 点标题下面那行换场景，点「开播」。只想听听就点「听 15 秒」。
+2. 拖一下，声音就从那边来。点开一个，可以钉住，也可以请走。乱了就点「收拾」。
+3. 「闹度」往右推，事情越来越多。
+4. 从小声开始，20 分钟自己停。拔耳机、切到后台，马上停。
 
-## Build & credits
+## 安装
 
-原生 Java / AudioTrack，离线运行。包名为 app.soundatlas.ruckus，minSdk 29，targetSdk 36。已完成模拟器交互验证和离线渲染测试，未验证 ARM64 真机听感。
+Android 10 以上，arm64，能和声境同时装。安装包在 [Releases](https://github.com/GaJaX/SoundAtlas-UnNormal/releases)。
 
-[构建与测试](docs/BUILD.md) · [测试结果](results.txt) · [逐项录音作者与许可](assets/CREDITS.txt)
+最新是 3.1，比 2.0 响不少，第一次听先把手机音量调小。
+
+从 2.0 换过来要先卸载旧版：3.0 起换了新的签名，手机不让直接盖着装。
+
+## 源码和录音
+
+原生 Java，没有 WebView，不联网。[怎么编、怎么测](docs/BUILD.md) · [音频测试结果](results.txt) · [每段录音的作者和许可](assets/CREDITS.txt)
+
+数字和英文用 Geist 字体（SIL OFL 1.1，[许可](assets/OFL-Geist.txt)）。

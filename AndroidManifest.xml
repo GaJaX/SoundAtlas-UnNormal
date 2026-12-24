@@ -1,6 +1,6 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.soundatlas.ruckus" android:versionCode="20" android:versionName="2.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.soundatlas.ruckus" android:versionCode="31" android:versionName="3.1">
 <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
-<application android:allowBackup="false" android:label="SoundAtlas · UnNormal" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.NoActionBar">
-<activity android:name=".Main" android:exported="true">
+<application android:allowBackup="false" android:label="不正常声境" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Material.NoActionBar" android:enableOnBackInvokedCallback="true">
+<activity android:name=".Main" android:exported="true" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboard|keyboardHidden|navigation">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
 </activity></application></manifest>

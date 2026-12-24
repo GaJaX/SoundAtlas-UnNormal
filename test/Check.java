@@ -43,14 +43,14 @@ class Check {
           max,
           s.events,
           s.repeat);
-      if (peak > 9000 || quiet > 300 || s.dropped > 0) throw new AssertionError();
+      if (peak > Stage.TOP || quiet > 300 || s.dropped > 0) throw new AssertionError();
       s.points[0].place(.1f, .2f);
       s.points[2].deleted = true;
       s.master = 1;
       s.density = 1;
       for (int t = 0; t < 6000; t++) {
         s.render(block);
-        for (short a : block) if (Math.abs(a) > 9000) throw new AssertionError();
+        for (short a : block) if (Math.abs(a) > Stage.TOP) throw new AssertionError();
       }
       if (s.dropped > 0 || s.points[2].sounding || Math.abs(s.points[0].x - .1f) > .01)
         throw new AssertionError();

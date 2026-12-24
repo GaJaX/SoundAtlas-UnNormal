@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pcm binary
+*.dpc binary
+*.ttf binary
+*.webp binary
+*.png binary
+*.mp3 binary
+*.so binary
+*.arsc binary
