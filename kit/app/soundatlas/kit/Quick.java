@@ -46,14 +46,15 @@ public final class Quick extends View {
     Pen c = pen.on(q);
     q.save();
     q.scale(sh.dp, sh.dp);
-    if (isPressed()) { c.ink(0x14ffffff); c.fillRound(0, 0, 60, 60, 18); }
+    double w = getWidth() / sh.dp;
+    if (isPressed()) { c.ink(0x14ffffff); c.fillRound(0, 0, w, 60, 18); }
     double k = isPressed() ? .93 : 1;
-    c.push(30, 19.5, 0, k);
+    c.push(w / 2, 19.5, 0, k);
     Ico.draw(c, ico, -12, -12, 24, lit ? sh.look.accent : Look.INK);
     c.pop();
     c.font(400, 13);
     c.ink(lit ? sh.look.accent : Look.INK2);
-    c.fillText(name, 30, 43.5);
+    c.fillText(name, w / 2, 43.5);
     q.restore();
   }
 

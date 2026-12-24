@@ -144,7 +144,7 @@ public final class Sheet extends LinearLayout {
     sub.setVisibility(has ? VISIBLE : GONE);
   }
 
-  /** 放得下就全放；放不下就停在两行中间，露一点渐隐 */
+  /** 放得下就全放；放不下就停在两行中间，露一点渐隐。大块的东西放不下，就露半张，看得出下面还有 */
   public void fit() {
     if (!open) return;
     double max = sh.H - 152 - Math.max(126, 40 + sh.head.h + 4);
@@ -156,12 +156,13 @@ public final class Sheet extends LinearLayout {
     stops.clear();
     int bh = LayoutParams.WRAP_CONTENT;
     if (head + full > max * sh.dp) {
-      double end = 0;
+      double end = 0, room = Math.max(sh.px(96), max * sh.dp - head - sh.px(14)); // 再矮也留一截能看能滑
       for (int i = 0; i < col.getChildCount(); i++) {
         View v = col.getChildAt(i);
-        if (v instanceof Ui.Group) for (int j = 0; j < ((ViewGroup) v).getChildCount(); j++) end = stop(v.getTop(), ((ViewGroup) v).getChildAt(j), max * sh.dp - head - sh.px(14), end);
-        else end = stop(0, v, max * sh.dp - head - sh.px(14), end);
+        if (v instanceof Ui.Group || v instanceof Ui.Grid) for (int j = 0; j < ((ViewGroup) v).getChildCount(); j++) end = stop(v.getTop(), ((ViewGroup) v).getChildAt(j), room, end);
+        else end = stop(0, v, room, end);
       }
+      if (room - end > sh.px(64)) end = room;
       bh = (int) Math.round(end + sh.px(14));
     }
     body.fixed = bh;

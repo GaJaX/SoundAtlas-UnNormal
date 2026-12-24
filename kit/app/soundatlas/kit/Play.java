@@ -11,6 +11,8 @@ public final class Play extends View {
   private String ico = "play", text = "";
   private boolean live;
   private double bg, w = 128;
+  /** 右边那排键让出多少地方。时间再长也不伸过去，只收两头的空 */
+  double limit = 1e9;
   private long flip;
   private final Pen pen = new Pen();
 
@@ -22,7 +24,7 @@ public final class Play extends View {
     if (!sh.look.wild) Ui.squish(this, .95f);
   }
 
-  double wide() { return w; }
+  double wide() { return Math.min(w, limit); }
 
   public void set(boolean live, String text, String spoken) {
     if (text.equals(this.text) && live == this.live) return;
@@ -44,6 +46,7 @@ public final class Play extends View {
     q.save();
     q.scale(sh.dp, sh.dp);
     int bright = sh.look.accent, dark = 0xff2c262b;
+    double w = wide();
     double t = sh.calm || flip == 0 || sh.manual ? 1 : clamp((System.nanoTime() - flip) / 2e8), to = live ? 1 : 0;
     bg = live ? t : 1 - t;
     if (t < 1) postInvalidateOnAnimation();
