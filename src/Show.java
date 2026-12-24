@@ -63,9 +63,24 @@ final class Show extends Shell {
 
     boolean gone() { return q.deleted; }
 
-    double fx() { return Show.this.fx(q.x); }
+    private Spring gx, gy;
 
-    double fy() { return Show.this.fy(q.y); }
+    /** 声音那边十毫秒挪一格，还是一阵一阵来的，照着画会一顿一顿；画面自己走顺，手里拿着的直接跟手 */
+    void follow(double dt) {
+      boolean hand = held == i;
+      double x = hand ? q.anchorX : q.x, y = hand ? q.anchorY : q.y;
+      if (gx == null) { gx = new Spring(x, 2.4, 1); gy = new Spring(y, 2.4, 1); }
+      if (calm) { gx.set(x); gy.set(y); return; }
+      gx.hz = gy.hz = hand ? 9 : 2.4;
+      gx.to = x;
+      gy.to = y;
+      gx.step(dt);
+      gy.step(dt);
+    }
+
+    double fx() { return Show.this.fx(gx == null ? q.x : gx.v); }
+
+    double fy() { return Show.this.fy(gy == null ? q.y : gy.v); }
 
     void at(double x, double y, double h) { px = x; py = y; ph = h; drawn = true; }
   }
@@ -106,7 +121,8 @@ final class Show extends Shell {
 
   // ---------- 换场景 ----------
   void enter(int n, Stage s) {
-    if (scene >= 0 && !calm && getWidth() > 0) {
+    hurry();
+    if (scene >= 0 && !calm && getWidth() > 0 && backdrop()) {
       Picture p = new Picture();
       Canvas c = p.beginRecording(getWidth(), getHeight());
       c.scale(dp, dp);
@@ -390,8 +406,9 @@ final class Show extends Shell {
 
   private final List<Item> list = new ArrayList<>();
   private final List<double[]> wall = new ArrayList<>();
-  private Bitmap bg;
-  private int bgScene = -1;
+  private Bitmap[] bgs = new Bitmap[5];
+  private int bgW, bgH;
+  private boolean baking;
   private final Spring into = new Spring(1, 1.8, .8);
 
   /** 要画的一件；y 越大越靠前，who 是第几个声源，-1 是布景 */
@@ -408,6 +425,7 @@ final class Show extends Shell {
 
   @Override
   protected void step(double dt) {
+    for (Spot a : spots) a.follow(dt);
     tidy = Math.max(0, tidy - dt);
     for (int i = todo.size() - 1; i >= 0; i--) if ((todo.get(i).t -= dt) <= 0) todo.remove(i).fn.run();
     if (live) {
@@ -441,28 +459,46 @@ final class Show extends Shell {
     for (int i = 0; i < 5; i++) spots[i].lv = lerp(spots[i].lv, top[i], ease(top[i] > spots[i].lv ? .5 : .18, dt));
   }
 
-  @Override
-  protected void sized() { bgScene = -1; }
-
-  private void backdrop() {
-    if (bgScene == scene && bg != null) return;
-    bgScene = scene;
+  /** 眼前这张布景好了没有。都在后台画好、搬进显存再换上来，在这儿现画会卡住半秒；眼前的先画，闲着再备别处的 */
+  private boolean backdrop() {
     int w = Math.max(1, px(W)), h = Math.max(1, px(H));
-    bg = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); // 上一张可能还在往下掉的那页里，别复用
-    Canvas c = new Canvas(bg);
+    if (w != bgW || h != bgH) { bgs = new Bitmap[5]; bgW = w; bgH = h; }
+    int k = scene;
+    if (bgs[k] != null && !manual && T > 1.5) for (int i = 0; i < 5 && bgs[k] != null; i++) k = i;
+    if (bgs[k] == null && !baking) {
+      int n = k;
+      double W = this.W, H = this.H;
+      Bitmap[] to = bgs;
+      if (manual) to[n] = bake(n, w, h, W, H);
+      else {
+        baking = true;
+        desk.execute(() -> {
+          Bitmap b = bake(n, w, h, W, H), q = gpu(b);
+          post(() -> { to[n] = q == null ? b : q; baking = false; });
+        });
+      }
+    }
+    return bgs[scene] != null;
+  }
+
+  private Bitmap bake(int n, int w, int h, double W, double H) {
+    Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+    Canvas c = new Canvas(b);
     c.scale(dp, dp);
-    Ground.draw(scene, new Pen().on(c), W, H);
+    Ground.draw(n, new Pen().on(c), W, H);
+    return b;
   }
 
   @Override
   protected void paint(Pen c, double dt) {
-    scenery(c, dt);
-    page(c, dt);
+    boolean ok = backdrop();
+    if (ok) scenery(c, dt);
+    else { c.ink(0xff111114); c.fillRect(0, -top, W, H + top + shift); }
+    page(c, ok ? dt : 0); // 新地方没画好，这一页先不掀
     scrim(c);
   }
 
   private void scenery(Pen c, double dt) {
-    backdrop();
     shake = Math.max(0, shake - dt * 2.6);
     double sx = calm ? 0 : Math.sin(T * 70) * shake * 5, sy = calm ? 0 : Math.cos(T * 61) * shake * 5;
     c.ink(0xff111114);
@@ -474,7 +510,7 @@ final class Show extends Shell {
     c.translate(W / 2 + sx, H / 2 + sy);
     c.scale(z, z);
     c.translate(-W / 2, -H / 2);
-    c.image(bg, 0, 0, W, H);
+    c.image(bgs[scene], 0, 0, W, H);
     if (scene == 4 && live && spots[1].lv > .5) { c.ink(rgb(226, 230, 255, (spots[1].lv - .5) * .16)); c.fillRect(0, 0, W, H); }
     list.clear();
     wall.clear();

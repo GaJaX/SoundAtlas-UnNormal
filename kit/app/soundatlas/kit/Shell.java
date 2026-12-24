@@ -3,6 +3,7 @@ package app.soundatlas.kit;
 import static app.soundatlas.kit.U.*;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.provider.Settings;
@@ -11,6 +12,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** 两个 app 共用的骨架：地图铺满，上面标题，下面一条线和一排手边的东西，中间一个抽屉。
  * 坐标一律用 dp，原点在标题上方 36 的地方；状态栏和手势条的高低在这里抹平。 */
@@ -31,6 +34,22 @@ public abstract class Shell extends FrameLayout {
   public final Round corner;
   final FrameLayout well;
   public boolean manual; // 测试里一帧一帧推
+  /** 费时间的画都排到这儿来，别占着主线程 */
+  public static final ExecutorService desk = Executors.newSingleThreadExecutor(r -> {
+    Thread t = new Thread(r, "desk");
+    t.setDaemon(true);
+    t.setPriority(Thread.NORM_PRIORITY - 1);
+    return t;
+  });
+
+  /** 搬进显存，在后台线程里调。留到要画的那一帧才搬，一张十来兆，手指正拖着就会顿一下。搬不进去返回空 */
+  public static Bitmap gpu(Bitmap b) {
+    try {
+      return b.copy(Bitmap.Config.HARDWARE, false);
+    } catch (RuntimeException | OutOfMemoryError e) {
+      return null;
+    }
+  }
   private double due;
   private long last;
   private boolean awake;
@@ -140,9 +159,27 @@ public abstract class Shell extends FrameLayout {
   /** 画面几乎不动的时候歇着点，隔这么多毫秒才画一次 */
   public long nap;
 
+  /** 到 quick 这一刻之前跟着屏幕的刷新率画；到 heavy 之前不硬跟；late 是最近有几成没赶上，tick 是屏幕多久刷一次 */
+  private long quick, heavy;
+  private double late, tick = 16.6e6;
+
+  /** 手碰过、有东西要动，就叫一声 */
+  public void hurry() { quick = System.nanoTime() + 2_500_000_000L; }
+
+  @Override
+  public boolean dispatchTouchEvent(MotionEvent e) {
+    hurry();
+    return super.dispatchTouchEvent(e);
+  }
+
   private void beat(long now) {
     if (!awake) return;
-    if (now - last < 8_900_000L) { Choreographer.getInstance().postFrameCallback(beat); return; } // 高刷屏上一秒六十来次就够，省电
+    boolean full = now < quick && now > heavy;
+    if (!full && now - last < 8_900_000L) { Choreographer.getInstance().postFrameCallback(beat); return; } // 没人碰的时候一秒六十来次就够，省电
+    if (full && last != 0) {
+      late = late * .97 + (now - last > tick * 1.6 ? .03 : 0);
+      if (late > .3) { heavy = now + 10_000_000_000L; late = 0; } // 手机跟不上就稳稳地画六十，忽快忽慢更难受
+    }
     double dt = last == 0 ? .016 : Math.min(.05, (now - last) / 1e9);
     last = now;
     frame(dt);
@@ -165,6 +202,8 @@ public abstract class Shell extends FrameLayout {
     if (awake == on) return;
     awake = on;
     last = 0;
+    late = 0;
+    if (on && getDisplay() != null) tick = 1e9 / Math.max(30, getDisplay().getRefreshRate());
     if (on && !manual) Choreographer.getInstance().postFrameCallback(beat);
   }
 

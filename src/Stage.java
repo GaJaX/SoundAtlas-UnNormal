@@ -61,7 +61,8 @@ final class Stage {
   static class Voice {
     short[] data;
     int age, end, fade, who, bus, key, offset;
-    float pos, speed, filter, left, right, level;
+    float pos, speed, filter, other, left, right, level;
+    final float[] past = new float[16];
   }
 
   final int scene;
@@ -76,6 +77,9 @@ final class Stage {
   final float[] echo = new float[8192];
   final short[][] bank;
   final Random rng;
+  /** 总共放大多少倍，最响不超过多少 */
+  static final float LOUD = 2.6f, TOP = 22000;
+
   volatile float master = .29f, density = .54f, bed = .84f, main = .88f, extra = .72f;
   volatile boolean language = false;
   volatile int tick, phase = -1;
@@ -129,7 +133,8 @@ final class Stage {
         v.speed = speed;
         v.level = level;
         v.age = 0;
-        v.left = v.right = v.filter = 0;
+        v.left = v.right = v.filter = v.other = 0;
+        java.util.Arrays.fill(v.past, 0);
         int len = min(a.length - 3, (int) (seconds * RATE * speed));
         int off = rng.nextInt(a.length - 2 - len);
         if (scene == 3) { // opposite ends of the same market walk, avoid comb filtering
@@ -228,7 +233,10 @@ final class Stage {
         float dist = (float) sqrt(dx * dx + dy * dy);
         float level =
             mute ? 0 : v.level * (v.bus == 0 ? bed : v.bus == 1 ? main : extra) / (1 + 2 * dist);
-        float l = level * (float) sqrt(.5f - dx), r = level * (float) sqrt(.5f + dx);
+        float side = dx * .8f; // 靠边也给另一只耳朵留一点
+        float l = level * (float) sqrt(.5f - side), r = level * (float) sqrt(.5f + side);
+        float lag = Math.abs(dx) * 15; // 远的那只耳朵晚听到，最多 0.3 毫秒
+        int wide = v.data == null ? 0 : Math.min(33000, v.data.length / 3); // 底声左右各取一段，不挤在中间
         float pole = .88f / (1 + 5 * dist * dist);
         for (int i = 0; i < BLOCK; i++) {
           if (v.age >= v.end) {
@@ -248,12 +256,26 @@ final class Stage {
           v.right += .0008f * (r - v.right);
           float edge = min(1f, (float) min(v.age, v.end - v.age) / v.fade);
           float s = v.filter * edge * (2 - edge);
-          mix[2 * i] += s * v.left;
-          mix[2 * i + 1] += s * v.right;
+          if (a == null) {
+            int j = k + wide;
+            if (j > v.data.length - 2) j = 2 * (v.data.length - 2) - j;
+            v.other += pole * (v.data[j] - v.other);
+            float t = v.other * edge * (2 - edge);
+            mix[2 * i] += (s * .92f + t * .3f) * v.left;
+            mix[2 * i + 1] += (t * .92f + s * .3f) * v.right;
+          } else {
+            v.past[v.age & 15] = s;
+            int late = (int) lag;
+            float near = v.past[(v.age - late) & 15];
+            float far = near + (lag - late) * (v.past[(v.age - late - 1) & 15] - near);
+            mix[2 * i] += (dx > 0 ? far : s) * v.left;
+            mix[2 * i + 1] += (dx > 0 ? s : far) * v.right;
+          }
           v.pos += v.speed;
           v.age++;
         }
       }
+    float want = (float) Math.pow(master, .61); // 小音量也听得见，拉满也不至于糊
     for (int i = 0; i < out.length; i += 2) {
       float refl = scene == 2 ? .24f : scene == 4 ? .29f : .14f;
       float l = mix[i] + refl * echo[(cursor - 2731) & 8191],
@@ -261,14 +283,14 @@ final class Stage {
       echo[cursor] = l;
       echo[cursor + 1] = r;
       cursor = (cursor + 2) & 8191;
-      gain += (master - gain) * .00024f;
-      out[i] = limit(l * gain);
-      out[i + 1] = limit(r * gain);
+      gain += (want - gain) * .00024f;
+      out[i] = limit(l * gain * LOUD);
+      out[i + 1] = limit(r * gain * LOUD);
     }
     tick++;
   }
 
   static short limit(float s) {
-    return (short) (s / sqrt(1 + s * s / (9000f * 9000f)));
+    return (short) (s / sqrt(1 + s * s / (TOP * TOP)));
   }
 }

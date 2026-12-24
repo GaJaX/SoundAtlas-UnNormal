@@ -364,6 +364,16 @@ public final class Ui {
       setBackground(round(sh, Look.S2, 18));
     }
 
+    private boolean busy;
+
+    private Bitmap bake(int w, int h) {
+      Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+      Canvas k = new Canvas(b);
+      k.scale(sh.dp, sh.dp);
+      art.draw(new Pen().on(k));
+      return b;
+    }
+
     public double wide() { return getWidth() / sh.dp; }
 
     public void on(boolean b) {
@@ -374,13 +384,18 @@ public final class Ui {
 
     @Override
     protected void onDraw(Canvas q) {
-      if (pic == null) { // 纸片影子只有软件画布画得准，也只用画一次
-        pic = Bitmap.createBitmap(getWidth(), sh.px(tall), Bitmap.Config.ARGB_8888);
-        Canvas k = new Canvas(pic);
-        k.scale(sh.dp, sh.dp);
-        art.draw(new Pen().on(k));
+      if (pic == null && !busy) { // 纸片影子只有软件画布画得准，也只用画一次
+        int a = getWidth(), z = sh.px(tall);
+        if (sh.manual) pic = bake(a, z);
+        else {
+          busy = true;
+          Shell.desk.execute(() -> {
+            Bitmap b = bake(a, z);
+            sh.post(() -> { pic = b; busy = false; invalidate(); });
+          });
+        }
       }
-      q.drawBitmap(pic, 0, 0, null);
+      if (pic != null) q.drawBitmap(pic, 0, 0, null);
       Pen c = pen.on(q);
       q.save();
       q.scale(sh.dp, sh.dp);

@@ -19,7 +19,7 @@ public final class Type {
 
   public static void init(AssetManager a) { assets = a; }
 
-  public static Typeface of(int weight) {
+  public static synchronized Typeface of(int weight) {
     Typeface t = made.get(weight);
     if (t != null) return t;
     try {
